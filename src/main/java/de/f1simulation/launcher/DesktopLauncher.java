@@ -2,8 +2,11 @@ package de.f1simulation.launcher;
 
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
-import de.f1simulation.view.RaceApplication;
+import de.f1simulation.controller.RaceSimulatorApp;
 
+/**
+ * Startet die Desktopanwendung mit LWJGL3
+ */
 public class DesktopLauncher {
 
     public static void main(String[] args) {
@@ -15,6 +18,6 @@ public class DesktopLauncher {
         configuration.useVsync(true);
         configuration.setResizable(true);
 
-        new Lwjgl3Application(new RaceApplication(), configuration);
+        new Lwjgl3Application(new RaceSimulatorApp(), configuration);
     }
 }

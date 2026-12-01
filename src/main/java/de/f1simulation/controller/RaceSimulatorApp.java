@@ -1,12 +1,20 @@
-package de.f1simulation.view;
+package de.f1simulation.controller;
 
-import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Game;
 import com.badlogic.gdx.utils.ScreenUtils;
 
-public class RaceApplication extends ApplicationAdapter {
+/**
+ * Grundlegender Anwendungslebenszyklus
+ * verwaltet die Anwendung und ihre Szene.
+ */
+public class RaceSimulatorApp extends Game {
+
+    private RaceController raceController;
 
     @Override
     public void create() {
+        raceController = new RaceController();
+        raceController.startRace();
         System.out.println("Application created");
     }
 
@@ -32,6 +40,7 @@ public class RaceApplication extends ApplicationAdapter {
 
     @Override
     public void dispose() {
+        raceController.stopRace();
         System.out.println("Application disposed");
     }
 }
