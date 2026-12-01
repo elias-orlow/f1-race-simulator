@@ -2,6 +2,7 @@ package de.f1simulation.controller;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.utils.ScreenUtils;
+import de.f1simulation.config.ApplicationConstants;
 
 /**
  * Grundlegender Anwendungslebenszyklus
@@ -20,7 +21,12 @@ public class RaceSimulatorApp extends Game {
 
     @Override
     public void render() {
-        ScreenUtils.clear(0.1f, 0.15f, 0.2f, 1f);
+        ScreenUtils.clear(
+                ApplicationConstants.BACKGROUND_RED,
+                ApplicationConstants.BACKGROUND_GREEN,
+                ApplicationConstants.BACKGROUND_BLUE,
+                ApplicationConstants.BACKGROUND_ALPHA
+        );
     }
 
     @Override
