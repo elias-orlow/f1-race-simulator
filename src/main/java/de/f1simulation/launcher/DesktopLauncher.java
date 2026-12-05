@@ -6,7 +6,7 @@ import de.f1simulation.config.ApplicationConstants;
 import de.f1simulation.controller.RaceSimulatorApp;
 
 /**
- * Startet die Desktopanwendung mit LWJGL3
+ * Starts and configures the desktop application with LWJGL3.
  */
 public class DesktopLauncher {
 
@@ -21,6 +21,8 @@ public class DesktopLauncher {
         configuration.setForegroundFPS(ApplicationConstants.FOREGROUND_FPS);
         configuration.useVsync(true);
         configuration.setResizable(true);
+        // TODO: configuration.setFullscreenMode()
+        // TODO: configuration.setWindowIcon()
 
         new Lwjgl3Application(new RaceSimulatorApp(), configuration);
     }

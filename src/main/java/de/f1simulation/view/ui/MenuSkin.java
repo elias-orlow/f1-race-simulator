@@ -9,11 +9,18 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 
+/**
+ * UI-Styles Class.
+ * Defines the appearance of UI components.
+ */
 public class MenuSkin {
 
+    // static factory method
     public static Skin create() {
+        // the skin works like a registry of named and typed graphical resources.
         Skin skin = new Skin();
 
+        // TODO: add new custom font
         BitmapFont font = new BitmapFont();
         skin.add("font", font);
 

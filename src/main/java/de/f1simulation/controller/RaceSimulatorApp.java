@@ -8,8 +8,8 @@ import de.f1simulation.view.screens.MenuScreen;
 import de.f1simulation.view.screens.RaceConfigScreen;
 
 /**
- * Grundlegender Anwendungslebenszyklus
- * verwaltet die Anwendung und ihre Szene.
+ * Basic application lifecycle.
+ * Manages the application lifecycle and navigation.
  */
 public class RaceSimulatorApp extends Game {
 
@@ -34,8 +34,10 @@ public class RaceSimulatorApp extends Game {
     private void changeScreen(Screen nextScreen){
         Screen previousScreen = getScreen();
 
+        // hides the previous screen and assigns the new one
         setScreen(nextScreen);
 
+        // LibGDX does not automatically destroy the previous screen
         if (previousScreen != null){
             previousScreen.dispose();
         }
@@ -43,6 +45,7 @@ public class RaceSimulatorApp extends Game {
 
     @Override
     public void resize(int width, int height) {
+        super.resize(width, height);
         System.out.println("Window resized: " + width + "x" + height);
     }
 

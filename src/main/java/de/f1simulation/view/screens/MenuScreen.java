@@ -14,6 +14,9 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import de.f1simulation.controller.RaceSimulatorApp;
 import de.f1simulation.view.ui.MenuSkin;
 
+/**
+ * Displays the main menu.
+ */
 public class MenuScreen extends ScreenAdapter {
 
     private final RaceSimulatorApp app;
@@ -24,9 +27,8 @@ public class MenuScreen extends ScreenAdapter {
     public MenuScreen(RaceSimulatorApp app) {
         this.app = app;
 
-        stage = new Stage(new FitViewport(
-                1280, 720
-        ));
+        // a stage manages a hierarchy of actors
+        stage = new Stage(new FitViewport(1280, 720));
         skin = MenuSkin.create();
 
         buildMenu();
@@ -35,6 +37,7 @@ public class MenuScreen extends ScreenAdapter {
     private void buildMenu() {
         Table root = new Table();
         root.setFillParent(true);
+        root.setDebug(false);
 
         stage.addActor(root);
 
@@ -92,9 +95,10 @@ public class MenuScreen extends ScreenAdapter {
 
         button.getLabel().setFontScale(1.2f);
 
+        // Event handling
         button.addListener(event -> {
             if (event instanceof ChangeListener.ChangeEvent) {
-                Gdx.app.postRunnable(app::showRaceConfiguration);
+                Gdx.app.postRunnable(app::showRaceConfiguration); // method reference
                 return true;
             }
             return false;
@@ -124,7 +128,9 @@ public class MenuScreen extends ScreenAdapter {
         );
 
         TextButton button = new TextButton("Exit", skin);
+        button.getLabel().setFontScale(1.2f);
 
+        // Event handling
         button.addListener(event -> {
             if (event instanceof ChangeListener.ChangeEvent) {
                 Gdx.app.exit();
