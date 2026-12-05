@@ -21,8 +21,11 @@ public class DesktopLauncher {
         configuration.setForegroundFPS(ApplicationConstants.FOREGROUND_FPS);
         configuration.useVsync(true);
         configuration.setResizable(true);
-        // TODO: configuration.setFullscreenMode()
-        // TODO: configuration.setWindowIcon()
+        configuration.setWindowIcon("src/main/resources/icons/icon16.png",
+                                    "src/main/resources/icons/icon32.png",
+                                    "src/main/resources/icons/icon128.png",
+                                    "src/main/resources/icons/icon256.png");
+        configuration.setWindowSizeLimits(680, 450, -1, -1);
 
         new Lwjgl3Application(new RaceSimulatorApp(), configuration);
     }
