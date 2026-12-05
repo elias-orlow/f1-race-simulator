@@ -1,8 +1,11 @@
 package de.f1simulation.controller;
 
 import com.badlogic.gdx.Game;
+import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.utils.ScreenUtils;
 import de.f1simulation.config.ApplicationConstants;
+import de.f1simulation.view.screens.MenuScreen;
+import de.f1simulation.view.screens.RaceConfigScreen;
 
 /**
  * Grundlegender Anwendungslebenszyklus
@@ -15,18 +18,27 @@ public class RaceSimulatorApp extends Game {
     @Override
     public void create() {
         raceController = new RaceController();
-        raceController.startRace();
+        showMenu();
+
         System.out.println("Application created");
     }
 
-    @Override
-    public void render() {
-        ScreenUtils.clear(
-                ApplicationConstants.BACKGROUND_RED,
-                ApplicationConstants.BACKGROUND_GREEN,
-                ApplicationConstants.BACKGROUND_BLUE,
-                ApplicationConstants.BACKGROUND_ALPHA
-        );
+    public void showMenu(){
+        changeScreen(new MenuScreen(this));
+    }
+
+    public void showRaceConfiguration() {
+        changeScreen(new RaceConfigScreen(this));
+    }
+
+    private void changeScreen(Screen nextScreen){
+        Screen previousScreen = getScreen();
+
+        setScreen(nextScreen);
+
+        if (previousScreen != null){
+            previousScreen.dispose();
+        }
     }
 
     @Override
@@ -47,6 +59,15 @@ public class RaceSimulatorApp extends Game {
     @Override
     public void dispose() {
         raceController.stopRace();
+
+        Screen currentScreen = getScreen();
+        setScreen(null);
+
+        if (currentScreen != null){
+            currentScreen.dispose();
+        }
+
         System.out.println("Application disposed");
     }
+
 }
