@@ -6,13 +6,20 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix3;
 import com.badlogic.gdx.math.Vector2;
 
-import de.f1simulation.model.MockSegment;
 import de.f1simulation.model.OrientedPoint2;
+import de.f1simulation.model.PointRacetrack;
+import de.f1simulation.model.PointSegment;
+import de.f1simulation.model.mockups.MockRacetrack;
+import de.f1simulation.model.mockups.MockSegment;
 
 /**
  * Can be used to map a list of mock-segments to a list of oriented 2D Points.
  */
 public class Racetrack2DMapper {
+    private static final float TILE_WIDTH = 3.0f;
+    private static final float EXTRA_BORDER_OFFSET = 1.0f;
+    private static final int MAX_TILE_NUMBER = 3;
+
     private int initXOffset;
     private int initYOffset;
     private float initAngle;
@@ -25,23 +32,75 @@ public class Racetrack2DMapper {
         this.pointResolution = pointResolution;
     }
 
-    public ArrayList<OrientedPoint2> mapRacetrackTo2D(ArrayList<MockSegment> racetrack) {
-        // list of points, each one with an angle pointing towards the track direction
-        ArrayList<OrientedPoint2> positions = new ArrayList<OrientedPoint2>();
+    public PointRacetrack mapTo2DPointRacetrack(MockRacetrack racetrack) {
+        ArrayList<MockSegment> track = racetrack.getTrack();
+        ArrayList<PointSegment> pointTrack = calculateMiddleLine(track);
+        // add left and right bounds as well as middle lanes for each segment
+        addBoundsAndMiddleLanes(pointTrack);
+        return new PointRacetrack(pointTrack);
+    }
 
-        OrientedPoint2 initialOffset = new OrientedPoint2(initXOffset, initYOffset, 0);
-        positions.add(initialOffset);
+    private void addBoundsAndMiddleLanes(ArrayList<PointSegment> pointTrack) {
+        for (int i = 0; i < pointTrack.size(); i++) {
+
+            PointSegment ps = pointTrack.get(i);
+
+            PointShifter shifter = new PointShifter(ps.getCenterPoints());
+
+            // offset is half of a tile width
+            float offset = TILE_WIDTH * (float) ps.getTileNum() / 2.0f;
+
+            // calculate points for the car middle lanes
+            ArrayList<ArrayList<OrientedPoint2>> lanes = ps.getCarMiddleLanes();
+            int laneCount = lanes.size();
+            if (laneCount < 1 || laneCount > MAX_TILE_NUMBER) {
+                throw new IllegalStateException("Illegal tile number state.");
+            }
+
+            for (int laneIndex = 0; laneIndex < laneCount; laneIndex++) {
+                // calculate where the middle lane should be
+                float laneOffset = ((laneCount - 1) / 2.0f - laneIndex) * TILE_WIDTH;
+                lanes.set(laneIndex, shifter.shiftPointsInList(laneOffset));
+            }
+
+            // calculate points for offset
+            ps.setLeftBound(shifter.shiftPointsInList(offset + EXTRA_BORDER_OFFSET));
+            ps.setRightBound(shifter.shiftPointsInList(-(offset + EXTRA_BORDER_OFFSET)));
+
+            // create smooth transition between not matching segment transitions
+            float desiredOffset;
+            if (i == pointTrack.size() - 1) {
+                desiredOffset = (pointTrack.getFirst().getTileNum() - ps.getTileNum()) * 0.5f * TILE_WIDTH;
+            } else {
+                desiredOffset = (pointTrack.get(i + 1).getTileNum() - ps.getTileNum()) * 0.5f * TILE_WIDTH;
+            }
+            PointShifter.shiftPointsToOffset(ps.getLeftBound(), 0.1f, desiredOffset);
+            PointShifter.shiftPointsToOffset(ps.getRightBound(), 0.1f, -desiredOffset);
+        }
+    }
+
+    private ArrayList<PointSegment> calculateMiddleLine(ArrayList<MockSegment> track) {
+        // list of points, each one with an angle pointing towards the track direction
+        ArrayList<PointSegment> segments = new ArrayList<PointSegment>();
 
         // these change within the loop (laufvariablen)
         float headingAngle = initAngle;
-        int positionIndex = 0;
 
         // loop through the racetrack list
-        for (MockSegment s : racetrack) {
+        for (int i = 0; i < track.size(); i++) {
+            MockSegment s = track.get(i);
+            PointSegment pointSegment = new PointSegment(s.getTiles());
 
             // get current position. The next point will start at this position and be
             // offset by a delta vector
-            OrientedPoint2 currentPos = positions.get(positionIndex);
+            OrientedPoint2 currentPos;
+            if (segments.isEmpty()) {
+                currentPos = new OrientedPoint2(initXOffset, initYOffset, initAngle);
+            } else if (i > 0) {
+                currentPos = segments.get(i - 1).getCenterPoints().getLast();
+            } else {
+                throw new IllegalStateException();
+            }
 
             // get current angle. The headingAngle will be updated each segment, because the
             // orientation changes
@@ -54,12 +113,11 @@ public class Racetrack2DMapper {
                 float step = segmentLength / (float) pointResolution;
 
                 for (int n = 1; n <= pointResolution; n++) {
-                    float i = n * step;
+                    float j = n * step;
 
-                    Vector2 rotatedDeltaVec = calculatePointOnLine(currentAngle, i);
+                    Vector2 rotatedDeltaVec = calculatePointOnLine(currentAngle, j);
                     Vector2 tmpVec = currentPos.cpy().add(rotatedDeltaVec);
-                    positions.add(new OrientedPoint2(tmpVec, headingAngle));
-                    positionIndex++;
+                    pointSegment.addCenterPoint(new OrientedPoint2(tmpVec, headingAngle));
                 }
             } else {
                 boolean isLeftCurve = isLeftCurve(s.getAngle());
@@ -70,27 +128,27 @@ public class Racetrack2DMapper {
 
                 float r = (segmentLength * 360) / (2 * (float) Math.PI * segmentAngle);
 
-                // loop though every step, which becomes one point between the segments
+                // loop through every step, which becomes one point between the segments
                 for (int n = 1; n <= pointResolution; n++) {
                     // the actual angle used to calculate a single point
                     float pointAngle = n * stepAngle;
                     Vector2 rotatedDeltaVec = calculatePointOnCurve(currentAngle, pointAngle, r,
                             isLeftCurve);
                     Vector2 tmpVec = currentPos.cpy().add(rotatedDeltaVec);
-                    positions.add(new OrientedPoint2(tmpVec,
+                    pointSegment.addCenterPoint(new OrientedPoint2(tmpVec,
                             headingAngle + (isLeftCurve ? pointAngle : pointAngle * -1)));
-                    positionIndex++;
                 }
                 // update headingAngle, because the direction changes with the curve
                 headingAngle -= s.getAngle();
             }
+            segments.add(pointSegment);
         }
-        return positions;
+        return segments;
     }
 
-    private Vector2 calculatePointOnLine(float currentAngle, float i) {
+    private Vector2 calculatePointOnLine(float currentAngle, float j) {
         // determine the vector
-        Vector2 deltaVec = new Vector2(i, 0);
+        Vector2 deltaVec = new Vector2(j, 0);
         // rotate around the current angle
         Matrix3 R = new Matrix3().setToRotation(currentAngle);
         return deltaVec.mul(R);

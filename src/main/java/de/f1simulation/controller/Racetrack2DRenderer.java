@@ -1,0 +1,130 @@
+package de.f1simulation.controller;
+
+import java.util.ArrayList;
+import java.util.UUID;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+import com.badlogic.gdx.math.Matrix3;
+import com.badlogic.gdx.math.Vector2;
+
+import de.f1simulation.GlobalConstantsFlo;
+import de.f1simulation.model.OrientedPoint2;
+import de.f1simulation.model.PointRacetrack;
+import de.f1simulation.model.PointSegment;
+
+public class Racetrack2DRenderer {
+
+    private static final float CAR_LEN = 5f;
+    private static final float CAR_HEIGTH = 2f;
+    private static final float LINE_THICKNESS = 0.2f;
+
+    public static void render(ShapeRenderer shapeRenderer, PointRacetrack racetrack) {
+        ArrayList<PointSegment> pointSegments = racetrack.getPointTrack();
+
+        for (PointSegment ps : pointSegments) {
+
+            drawLineFromPoints(shapeRenderer, ps.getLeftBound(), Color.BLUE, 0);
+            drawLineFromPoints(shapeRenderer, ps.getRightBound(), Color.BLUE, 0);
+
+            for (int i = 0; i < ps.getCarMiddleLanes().size(); i++) {
+                ArrayList<OrientedPoint2> middleLane = ps.getCarMiddleLanes().get(i);
+                int centerPointIndex = ps.getCenterPoints().size() / 2;
+
+                drawLineFromPoints(shapeRenderer, middleLane, Color.GRAY, 0);
+
+                if (ps.getTiles()[i] != null) {
+                    Color highlightColor = fromPalette(ps.getTiles()[i].getId(), GlobalConstantsFlo.CAR_COLORS);
+                    drawThickRectangle(shapeRenderer,
+                            calculateRectPointsForCar(middleLane.get(centerPointIndex), CAR_LEN, CAR_HEIGTH),
+                            LINE_THICKNESS,
+                            highlightColor);
+                }
+
+            }
+        }
+    }
+
+    private static float[] calculateRectPointsForCar(OrientedPoint2 origin, float rectLength, float rectHeigth) {
+        float[] rectPointComponents = new float[8];
+
+        Matrix3 R = new Matrix3().setToRotation(origin.getOrientationAngle());
+
+        // center in (0,0) so that it gets rotated correctly
+        Vector2[] rectPointOffsets = {
+                new Vector2(-rectLength / 2, -rectHeigth / 2),
+                new Vector2(-rectLength / 2, rectHeigth / 2),
+                new Vector2(rectLength / 2, rectHeigth / 2),
+                new Vector2(rectLength / 2, -rectHeigth / 2)
+        };
+
+        int rectPointComponentsIndex = 0;
+        for (int i = 0; i < rectPointOffsets.length; i++) {
+            rectPointOffsets[i].mul(R);
+
+            // add rotated x offset to origin x and write to float array
+            rectPointComponents[rectPointComponentsIndex] = origin.x + rectPointOffsets[i].x;
+            rectPointComponentsIndex++;
+
+            // add rotated y offset to origin y and write to float array
+            rectPointComponents[rectPointComponentsIndex] = origin.y + rectPointOffsets[i].y;
+            rectPointComponentsIndex++;
+        }
+
+        return rectPointComponents;
+    }
+
+    // NOTE: NUR FÜR TESTING; IST AI WRITTEN
+    private static Color fromPalette(UUID uuid, ArrayList<Color> palette) {
+        if (palette.isEmpty()) {
+            throw new IllegalArgumentException("Palette must not be empty");
+        }
+        long mixed = uuid.getMostSignificantBits() ^ uuid.getLeastSignificantBits();
+        int index = (int) Math.floorMod(mixed, (long) palette.size());
+        return palette.get(index);
+    }
+
+    /**
+     * I could use the beginshape line and polygon method, but its limited to a
+     * width to 1px.
+     */
+    private static void drawThickRectangle(ShapeRenderer shapeRenderer, float[] points, float thickness, Color color) {
+        if (points == null || points.length < 2)
+            return;
+
+        shapeRenderer.begin(ShapeType.Filled);
+        shapeRenderer.setColor(color);
+
+        for (int i = 0; i < points.length; i += 2) {
+            float x1 = points[i];
+            float y1 = points[i + 1];
+            float x2 = points[(i + 2) % points.length];
+            float y2 = points[(i + 3) % points.length];
+            shapeRenderer.rectLine(x1, y1, x2, y2, thickness);
+        }
+
+        shapeRenderer.end();
+    }
+
+    private static void drawLineFromPoints(ShapeRenderer shapeRenderer, ArrayList<OrientedPoint2> pointList,
+            Color color,
+            int highlightIndex) {
+        shapeRenderer.begin(ShapeType.Filled);
+
+        for (int i = 0; i < pointList.size() - 1; i++) {
+
+            if (i == highlightIndex) {
+                shapeRenderer.setColor(Color.GREEN);
+            } else {
+                shapeRenderer.setColor(color);
+            }
+
+            Vector2 a = pointList.get(i);
+            Vector2 b = pointList.get(i + 1);
+            shapeRenderer.rectLine(a.x, a.y, b.x, b.y, LINE_THICKNESS);
+        }
+
+        shapeRenderer.end();
+    }
+}

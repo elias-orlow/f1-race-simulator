@@ -1,29 +1,32 @@
 package de.f1simulation.view;
 
 import java.util.ArrayList;
+import java.util.UUID;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 
-import de.f1simulation.controller.PointShifter;
+import de.f1simulation.GlobalConstantsFlo;
 import de.f1simulation.controller.Racetrack2DMapper;
-import de.f1simulation.model.MockSegment;
-import de.f1simulation.model.OrientedPoint2;
+import de.f1simulation.controller.Racetrack2DRenderer;
+import de.f1simulation.model.PointRacetrack;
+import de.f1simulation.model.mockups.MockRacetrack;
+import de.f1simulation.model.mockups.MockSegment;
+import de.f1simulation.model.mockups.MockTile;
 
 public class RaceApplication extends ApplicationAdapter {
 
-    // Scales the shapeRenderer
-    private static final int RESOLUTION = 20;
+    // number of points per segment
+    private static final int RESOLUTION = 100;
+    // scales the shapeRenderer
+    private static final float RENDER_SCALE = 10f;
 
-    // These are used to either draw the points of transfer them between the
-    // create()- and the render()-function
+    // currently renders the track
     private ShapeRenderer shapeRenderer;
-    private ArrayList<OrientedPoint2> middleLine = new ArrayList<OrientedPoint2>();
-    private ArrayList<OrientedPoint2> leftBorder = new ArrayList<OrientedPoint2>();
-    private ArrayList<OrientedPoint2> rightBorder = new ArrayList<OrientedPoint2>();
+    // attribute to transfer from create() -> render()
+    private PointRacetrack pointRacetrack;
 
     @Override
     public void create() {
@@ -33,90 +36,94 @@ public class RaceApplication extends ApplicationAdapter {
          * Kleiner Disclaimer:
          * Ich habe diese Methode ein bisschen als main()-methode missbraucht, die
          * Berechnungen leben aber in den hier verwendeten und instantiierten Klassen.
-         * Das zeichnen wird in der render()-methode ausgefuehrt, hier in der
-         * create()-methode erstelle ich zuerst eine mock-rennstrecke. Danach uebersetze
-         * ich diese erst in "points", also einer Liste aus Punkten jeweils mit der
-         * orientierung in der Rennstrecke gespeichert. Danach verwende ich die Klasse
-         * PointShifter, um die Punkte parallel entlang der Rennstrecke (dafür brauche
-         * den Winkel) zu verschieben. Somit kann ich nicht nur die Mittellinie der
-         * Rennstrecke zeichnen, sondern theoretisch auch die Mittellinen der 1-3
-         * Spruren oder halt die Linken und Rechten Grenzen der Rennstrecke.
+         * Das zeichnen wird in der render()-methode ausgefuehrt.
          */
 
-        // important for rendering, see render()
+        /*
+         * temporary creation of racetrack to test functionality
+         */
+        createTestColorPalette();
+
+        // currently, the track gets rendered here
         this.shapeRenderer = new ShapeRenderer();
-        float scale = 7;
-        shapeRenderer.scale(scale, scale, 1f);
+        shapeRenderer.scale(RENDER_SCALE, RENDER_SCALE, 1f);
 
-        // setup sample racetrack
-        ArrayList<MockSegment> racetrack = new ArrayList<MockSegment>();
-        racetrack.add(new MockSegment(0));
-        racetrack.add(new MockSegment(0));
-        racetrack.add(new MockSegment(-45));
-        racetrack.add(new MockSegment(45));
-        racetrack.add(new MockSegment(-45));
-        racetrack.add(new MockSegment(-45));
-        racetrack.add(new MockSegment(-45));
-        racetrack.add(new MockSegment(-45));
-        racetrack.add(new MockSegment(0));
-        racetrack.add(new MockSegment(0));
-        racetrack.add(new MockSegment(0));
-        racetrack.add(new MockSegment(-45));
-        racetrack.add(new MockSegment(45));
-        racetrack.add(new MockSegment(-45));
-        racetrack.add(new MockSegment(-45));
-        racetrack.add(new MockSegment(-45));
-        racetrack.add(new MockSegment(-45));
-        racetrack.add(new MockSegment(0));
+        // create test racetrack
+        ArrayList<MockSegment> track = createTestRacetrack();
 
-        // map to 2D
-        Racetrack2DMapper mapper2D = new Racetrack2DMapper(50, 25, 0, RESOLUTION);
-        ArrayList<OrientedPoint2> points = mapper2D.mapRacetrackTo2D(racetrack);
-
-        // shift parallel for borders
-        PointShifter shifter = new PointShifter(points);
-        ArrayList<OrientedPoint2> leftBorder = shifter.shiftPointsInList(5);
-        ArrayList<OrientedPoint2> rightBorder = shifter.shiftPointsInList(-5);
+        // map track to 2D
+        Racetrack2DMapper mapper2D = new Racetrack2DMapper(60, 15, 15, RESOLUTION);
+        PointRacetrack pointRacetrack = mapper2D.mapTo2DPointRacetrack(new MockRacetrack(track));
 
         // send to render
-        renderPositionsToScreen(points, leftBorder, rightBorder);
+        renderPositionsToScreen(pointRacetrack);
     }
 
-    private void renderPositionsToScreen(ArrayList<OrientedPoint2> positions, ArrayList<OrientedPoint2> leftBorder,
-            ArrayList<OrientedPoint2> rightBorder) {
-        this.middleLine = (positions != null) ? new ArrayList<OrientedPoint2>(positions) : new ArrayList<>();
-        this.leftBorder = (leftBorder != null) ? new ArrayList<OrientedPoint2>(leftBorder) : new ArrayList<>();
-        this.rightBorder = (rightBorder != null) ? new ArrayList<OrientedPoint2>(rightBorder) : new ArrayList<>();
+    /**
+     * Temporary Method for creating test racetrack
+     */
+    private ArrayList<MockSegment> createTestRacetrack() {
+        MockTile[] usedSegementThreeWidth = new MockTile[3];
+        usedSegementThreeWidth[0] = new MockTile(UUID.randomUUID());
+        usedSegementThreeWidth[2] = new MockTile(UUID.randomUUID());
+
+        MockTile[] usedSegementTwoWidth = new MockTile[2];
+        usedSegementTwoWidth[1] = new MockTile(UUID.randomUUID());
+
+        MockTile[] usedSegementOneWidth = new MockTile[1];
+        usedSegementOneWidth[0] = new MockTile(UUID.randomUUID());
+
+        ArrayList<MockSegment> track = new ArrayList<MockSegment>();
+        track.add(new MockSegment(0f, usedSegementThreeWidth)); // Start/Ziel-Gerade (breit)
+        track.add(new MockSegment(0, new MockTile[3]));
+        track.add(new MockSegment(-45, new MockTile[2])); // Anbremszone
+        track.add(new MockSegment(-45, new MockTile[1])); // Enge 90°-Kurve (schmal)
+        track.add(new MockSegment(0, usedSegementOneWidth)); // Kurzes, enges Verbindungsstück
+        track.add(new MockSegment(-45, new MockTile[2])); // Kurvenausgang öffnet sich
+        track.add(new MockSegment(-45, new MockTile[2]));
+        track.add(new MockSegment(0, new MockTile[3])); // Gegengerade (breit)
+        track.add(new MockSegment(0, new MockTile[3]));
+        track.add(new MockSegment(45, usedSegementTwoWidth)); // Schikane (Rechtsknick)
+        track.add(new MockSegment(-45, new MockTile[2])); // Schikane (Linksknick)
+        track.add(new MockSegment(-45, new MockTile[2]));
+        track.add(new MockSegment(-45, new MockTile[1])); // Enge Kurvenpassage
+        track.add(new MockSegment(0, new MockTile[2])); // Kurze Gerade nach oben
+        track.add(new MockSegment(-45, new MockTile[2]));
+        track.add(new MockSegment(-45, new MockTile[2]));
+        track.add(new MockSegment(45, new MockTile[2])); // „Bus-Stop“-Schikane vor Start/Ziel
+        track.add(new MockSegment(-45, new MockTile[3])); // Rausbeschleunigen auf Start/Ziel
+        return track;
+    }
+
+    /**
+     * Temporary Method for creating test color palette
+     */
+    private void createTestColorPalette() {
+        // CAR_COLORS.add(Color.BLUE);
+        GlobalConstantsFlo.CAR_COLORS.add(Color.RED);
+        // CAR_COLORS.add(Color.GREEN);
+        GlobalConstantsFlo.CAR_COLORS.add(Color.ORANGE);
+        GlobalConstantsFlo.CAR_COLORS.add(Color.PURPLE);
+        GlobalConstantsFlo.CAR_COLORS.add(Color.CYAN);
+        GlobalConstantsFlo.CAR_COLORS.add(Color.PINK);
+        GlobalConstantsFlo.CAR_COLORS.add(Color.YELLOW);
+        GlobalConstantsFlo.CAR_COLORS.add(Color.BROWN);
+        GlobalConstantsFlo.CAR_COLORS.add(Color.TEAL);
+    }
+
+    /**
+     * Temporary method for transfer from create() -> render()
+     */
+    private void renderPositionsToScreen(PointRacetrack pointRacetrack) {
+        this.pointRacetrack = (pointRacetrack != null) ? pointRacetrack : new PointRacetrack(new ArrayList<>());
     }
 
     @Override
     public void render() {
         ScreenUtils.clear(0.1f, 0.15f, 0.2f, 1f);
 
-        // draw all of the lists with shapeRenderer
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        Racetrack2DRenderer.render(this.shapeRenderer, this.pointRacetrack);
 
-        drawPointList(this.middleLine, Color.GREEN, Color.RED);
-        drawPointList(this.leftBorder, Color.GRAY, Color.RED);
-        drawPointList(this.rightBorder, Color.GRAY, Color.RED);
-
-        shapeRenderer.end();
-
-    }
-
-    private void drawPointList(ArrayList<OrientedPoint2> pointList, Color color1, Color color2) {
-        for (int i = 0; i < pointList.size(); i++) {
-
-            Vector2 p = pointList.get(i);
-            boolean istGrenze = (i % RESOLUTION == 0);
-
-            if (istGrenze) {
-                shapeRenderer.setColor(color2);
-            } else {
-                shapeRenderer.setColor(color1);
-            }
-            shapeRenderer.circle(p.x, p.y, 0.3f);
-        }
     }
 
     @Override

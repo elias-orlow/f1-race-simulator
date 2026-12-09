@@ -1,16 +1,14 @@
-package de.f1simulation.model;
+package de.f1simulation.model.mockups;
 
-/**
- * Is being used instead of the real racetrack-segment with tiles etc. because
- * its not yet implemented. then merging, it can just be swapped.
- */
 public class MockSegment {
     private float angle; // 0 means straight line, negative means left curve, positive means right curve
     private int length;
+    private MockTile[] tiles;
 
-    public MockSegment(float angle) {
+    public MockSegment(float angle, MockTile[] tiles) {
         this.angle = angle;
         this.length = 10;
+        this.tiles = tiles;
     }
 
     public float getAngle() {
@@ -19,6 +17,10 @@ public class MockSegment {
 
     public int getLength() {
         return length;
+    }
+
+    public MockTile[] getTiles() {
+        return tiles;
     }
 
 }
