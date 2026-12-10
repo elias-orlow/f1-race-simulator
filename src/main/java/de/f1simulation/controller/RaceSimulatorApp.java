@@ -31,6 +31,13 @@ public class RaceSimulatorApp extends Game {
         changeScreen(new RaceConfigScreen(this));
     }
 
+    public void startRace(RaceSetup setup) {
+        raceController.prepareRace(setup);
+
+        // TODO: Open RaceScreen
+        // TODO: Start simulation threads
+    }
+
     private void changeScreen(Screen nextScreen){
         Screen previousScreen = getScreen();
 

@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 
@@ -71,6 +72,58 @@ public class MenuSkin {
         );
 
         skin.add("default", buttonStyle);
+
+        // Slider style
+        Slider.SliderStyle sliderStyle = new Slider.SliderStyle();
+
+        sliderStyle.background = skin.newDrawable(
+                "white",
+                Color.valueOf("344354")
+        );
+
+        sliderStyle.background.setMinHeight(6);
+
+        sliderStyle.knob = skin.newDrawable(
+                "white",
+                Color.WHITE
+        );
+
+        sliderStyle.knob.setMinWidth(18);
+        sliderStyle.knob.setMinHeight(24);
+
+        sliderStyle.knobBefore = skin.newDrawable(
+                "white",
+                Color.valueOf("CE3B43")
+        );
+
+        sliderStyle.knobBefore.setMinHeight(6);
+
+        skin.add("default-horizontal", sliderStyle);
+
+
+        TextButton.TextButtonStyle primaryButtonStyle =
+                new TextButton.TextButtonStyle(buttonStyle);
+
+        primaryButtonStyle.up = skin.newDrawable(
+                "white", Color.valueOf("CE3B43")
+        );
+
+        primaryButtonStyle.over = skin.newDrawable(
+                "white", Color.valueOf("E34F57")
+        );
+
+        primaryButtonStyle.down = skin.newDrawable(
+                "white", Color.valueOf("A82B32")
+        );
+
+        primaryButtonStyle.disabled = skin.newDrawable(
+                "white", Color.valueOf("344354")
+        );
+
+        primaryButtonStyle.disabledFontColor =
+                Color.valueOf("8794A2");
+
+        skin.add("primary", primaryButtonStyle);
 
         return skin;
     }
