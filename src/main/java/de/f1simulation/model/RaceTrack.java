@@ -7,7 +7,10 @@ public class RaceTrack
     ArrayList<Segment> track;
 
     public RaceTrack()
-        {
+    {
         track = new ArrayList<>();
-        }
+    }
+
+
+
 }
