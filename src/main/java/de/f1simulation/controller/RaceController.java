@@ -1,5 +1,8 @@
 package de.f1simulation.controller;
 
+import de.f1simulation.config.SetupConstants;
+import de.f1simulation.model.RaceSetup;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -18,11 +21,11 @@ public class RaceController {
     public void prepareRace(RaceSetup setup) {
 
         if (setup.track() == null ||
-                setup.carCount() < 1 ||
-                setup.carCount() > 24) {
+                setup.carCount() < SetupConstants.MIN_CAR_NUMBER ||
+                setup.carCount() > SetupConstants.MAX_CAR_NUMBER) {
 
             throw new IllegalArgumentException(
-                    "Invalid race configuration"
+                    SetupConstants.INVALID_SETUP_MESSAGE
             );
         }
 

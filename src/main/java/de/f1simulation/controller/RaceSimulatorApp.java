@@ -2,8 +2,7 @@ package de.f1simulation.controller;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.utils.ScreenUtils;
-import de.f1simulation.config.ApplicationConstants;
+import de.f1simulation.model.RaceSetup;
 import de.f1simulation.view.screens.MenuScreen;
 import de.f1simulation.view.screens.RaceConfigScreen;
 
@@ -58,11 +57,13 @@ public class RaceSimulatorApp extends Game {
 
     @Override
     public void pause() {
+        super.pause();
         System.out.println("Application paused");
     }
 
     @Override
     public void resume() {
+        super.resume();
         System.out.println("Application resumed");
     }
 

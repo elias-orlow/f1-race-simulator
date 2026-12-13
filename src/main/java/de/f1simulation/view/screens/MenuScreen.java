@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.f1simulation.config.ApplicationConstants;
 import de.f1simulation.controller.RaceSimulatorApp;
 import de.f1simulation.view.ui.MenuSkin;
 
@@ -42,17 +43,17 @@ public class MenuScreen extends ScreenAdapter {
         stage.addActor(root);
 
         root.add(createHeader())
-                .width(600)
+                .width(ApplicationConstants.STANDARD_ACTOR_WIDTH)
                 .padBottom(20)
                 .row();
 
         root.add(createRaceCard())
-                .width(600)
+                .width(ApplicationConstants.STANDARD_ACTOR_WIDTH)
                 .padBottom(15)
                 .row();
 
         root.add(createExitCard())
-                .width(600);
+                .width(ApplicationConstants.STANDARD_ACTOR_WIDTH);
     }
 
     private Table createHeader() {
@@ -152,7 +153,10 @@ public class MenuScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
-        ScreenUtils.clear(0.067f, 0.094f, 0.129f, 1f);
+        ScreenUtils.clear(ApplicationConstants.BACKGROUND_RED,
+                ApplicationConstants.BACKGROUND_GREEN,
+                ApplicationConstants.BACKGROUND_BLUE,
+                ApplicationConstants.BACKGROUND_ALPHA);
 
         stage.act(delta);
         stage.draw();

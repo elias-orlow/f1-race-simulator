@@ -15,7 +15,9 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Scaling;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import de.f1simulation.controller.RaceSetup;
+import de.f1simulation.config.ApplicationConstants;
+import de.f1simulation.config.SetupConstants;
+import de.f1simulation.model.RaceSetup;
 import de.f1simulation.controller.RaceSimulatorApp;
 import de.f1simulation.view.ui.MenuSkin;
 
@@ -50,7 +52,7 @@ public class RaceConfigScreen extends ScreenAdapter {
     private Drawable trackPlaceholder;
     private TextButton startButton;
 
-    public RaceConfigScreen(RaceSimulatorApp app){
+    public RaceConfigScreen(RaceSimulatorApp app) {
         this.app = app;
 
         stage = new Stage(new ScreenViewport());
@@ -59,22 +61,20 @@ public class RaceConfigScreen extends ScreenAdapter {
         buildConfigMenu();
     }
 
-    private void buildConfigMenu(){
+    private void buildConfigMenu() {
         Table root = new Table();
         root.setFillParent(true);
         root.setDebug(false);
 
         stage.addActor(root);
 
-        root.add(createTitle()).width(600).padBottom(30).row();
-
-        root.add(createTrackMap()).width(600).padBottom(25).row();
-
-        root.add(createTrackSetup()).width(600).padBottom(35).row();
-
-        root.add(createStartButton()).width(600).height(55);
+        root.add(createTitle()).width(ApplicationConstants.STANDARD_ACTOR_WIDTH).padBottom(30).row();
+        root.add(createTrackMap()).width(ApplicationConstants.STANDARD_ACTOR_WIDTH).padBottom(25).row();
+        root.add(createTrackSetup()).width(ApplicationConstants.STANDARD_ACTOR_WIDTH).padBottom(35).row();
+        root.add(createStartButton()).width(ApplicationConstants.STANDARD_ACTOR_WIDTH).height(55);
 
     }
+
 
     private Actor createTitle() {
         Label title = new Label("RACE SETUP", skin);
@@ -84,9 +84,10 @@ public class RaceConfigScreen extends ScreenAdapter {
         return title;
     }
 
+
     private Actor createTrackMap() {
 
-        trackOptions = new TrackOption[] {
+        trackOptions = new TrackOption[]{
                 new TrackOption(
                         RaceSetup.Track.MONACO,
                         "Monaco",
@@ -104,6 +105,7 @@ public class RaceConfigScreen extends ScreenAdapter {
                 )
         };
 
+        // TODO: in the future - change it to the pics of generated tracks
         trackPlaceholder = skin.newDrawable(
                 "white",
                 Color.valueOf("555B63")
@@ -194,9 +196,10 @@ public class RaceConfigScreen extends ScreenAdapter {
         return trackMap;
     }
 
+
     private void selectTrack(int direction) {
 
-        selectedTrackIndex = Math.floorMod(
+        selectedTrackIndex = Math.floorMod( // TODO: change this method for better understanding
                 selectedTrackIndex + direction,
                 trackOptions.length
         );
@@ -205,6 +208,7 @@ public class RaceConfigScreen extends ScreenAdapter {
 
         updateTrackPreview();
     }
+
 
     private void updateTrackPreview() {
 
@@ -225,6 +229,7 @@ public class RaceConfigScreen extends ScreenAdapter {
         );
     }
 
+
     private Actor createTrackSetup() {
 
         Table trackSetup = new Table();
@@ -233,10 +238,12 @@ public class RaceConfigScreen extends ScreenAdapter {
                 "Number of cars:", skin
         );
 
+        // The minimal and maximal amount of cars on slider can be changed here
         Slider carSlider = new Slider(
-                0, 24, 1, false, skin
+                0, SetupConstants.MAX_CAR_NUMBER, 1, false, skin
         );
 
+        // predefined number of cars
         carSlider.setValue(carCount);
 
         carCountLabel = new Label(
@@ -268,7 +275,7 @@ public class RaceConfigScreen extends ScreenAdapter {
                 .growX()
                 .height(30);
 
-        trackSetup.add(new Label("24", skin)).padLeft(10);
+        trackSetup.add(new Label(Integer.toString(SetupConstants.MAX_CAR_NUMBER), skin)).padLeft(10);
 
         trackSetup.add(carCountLabel)
                 .width(40)
@@ -276,6 +283,7 @@ public class RaceConfigScreen extends ScreenAdapter {
 
         return trackSetup;
     }
+
 
     private Actor createStartButton() {
 
@@ -304,7 +312,8 @@ public class RaceConfigScreen extends ScreenAdapter {
         return startButton;
     }
 
-    private Drawable loadImage(String path){
+
+    private Drawable loadImage(String path) {
         Texture texture = new Texture(Gdx.files.classpath(path));
 
         texture.setFilter(
@@ -325,7 +334,10 @@ public class RaceConfigScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
-        ScreenUtils.clear(0.067f, 0.094f, 0.129f, 1f);
+        ScreenUtils.clear(ApplicationConstants.BACKGROUND_RED,
+                ApplicationConstants.BACKGROUND_GREEN,
+                ApplicationConstants.BACKGROUND_BLUE,
+                ApplicationConstants.BACKGROUND_ALPHA);
 
         stage.act(delta);
         stage.draw();
