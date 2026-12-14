@@ -5,17 +5,33 @@ import java.util.UUID;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Represent a single tile of a racetrack segment.
+ * A tile can be occupied by at most one car at a time.
+ */
 public class Tile {
-    //Does a Car occupy this Tile?
+
+    // Protect the occupancy state against concurrent modifications.
     private final Semaphore mutex = new Semaphore(1, true);
-    //Unique identifier for occupying car
+    // Unique identifier of the car currently occupying this tile.
     private volatile UUID occupyingCarId;
 
     public Tile() {
         this.occupyingCarId = null;
     }
 
-
+    /**
+     * Attempts to reserve this tile for the specified car.
+     * ---
+     * The method does not wait for the tile to become available.
+     * If the tile is occupied or the mutex cannot be acquired
+     * immediately, the reservation fails.
+     *
+     * @param carID unique identifier of the requesting car
+     * @return true if the reservation succeeds, otherwise false
+     * @throws InterruptedException if the thread is interrupted
+     * @throws NullPointerException if carId is null
+     */
     public boolean tryOccupy(UUID carID) throws InterruptedException {
         Objects.requireNonNull(carID);
 
@@ -42,7 +58,17 @@ public class Tile {
 
     }
 
-
+    /**
+     * Releases this tile if it is occupied by the specified car.
+     * ---
+     * The mutex is acquired uninterruptibly to allow resource
+     * cleanup even when the calling thread has been interrupted,
+     * for example during simulation shutdown.
+     *
+     * @param carID unique identifier of the releasing car
+     * @throws IllegalStateException if the car does not occupy this tile
+     * @throws NullPointerException if carId is null
+     */
     public void releaseTile(UUID carID) {
         Objects.requireNonNull(carID);
 
