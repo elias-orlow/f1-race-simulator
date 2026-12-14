@@ -55,10 +55,10 @@ public class Segment {
         return angle;
     }
 
-    private List<Tile> verifyAndAllocate(ArrayList<Tile> tile) {
+    private List<Tile> verifyAndAllocate(ArrayList<Tile> tiles) {
         Objects.requireNonNull(tiles);
 
-        if (tile.isEmpty() || tile.size() > MAX_TILE_COUNT) {
+        if (tiles.isEmpty() || tiles.size() > MAX_TILE_COUNT) {
             throw new IllegalArgumentException("The number of tiles is invalid!");
         }
         return List.copyOf(tiles);
