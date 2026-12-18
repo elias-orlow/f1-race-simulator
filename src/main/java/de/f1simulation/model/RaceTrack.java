@@ -6,9 +6,9 @@ public class RaceTrack
 {
     ArrayList<Segment> track;
 
-    public RaceTrack()
+    public RaceTrack(ArrayList<Segment> track)
     {
-        track = new ArrayList<>();
+        this.track = track;
     }
 
 
