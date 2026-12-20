@@ -5,6 +5,7 @@ public enum CarState
 {
     NOT_STARTED,
     DRIVING,
+    IN_PIT,
     FINISHED, // all laps driven
     STOPPED // aborted from outside
 }

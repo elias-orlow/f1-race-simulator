@@ -1,55 +1,85 @@
 package de.f1simulation.model;
 
-import java.util.Map;
-import java.util.OptionalLong;
+import java.util.*;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * A racing team. Like the car it is only a Runnable, the owner creates its thread.
- * The team thread sleeps while its inbox is empty and wakes up for every lap event.
- * It is the consumer of the queue that the cars write to.
+ * The team reads the telemetry of all its cars from one queue (blocking, that means
+ * the thread sleeps while the queue is empty) and calls a car to the pit over
+ * that car's own radio queue.
  */
 public class Team implements Runnable {
 
     private final String name;
+    private final BlockingQueue<TelemetryMessage> telemetry;
+    private final double wearLimit;
 
-    /** Same queue object that the cars of this team got. The team is the consumer. */
-    private final BlockingQueue<LapEvent> inbox;
+    /** One radio queue per car, so a message cannot reach the wrong car. Filled
+     * before the race.
+     */
+    private final Map<UUID, Queue<RadioMessage>> radios = new ConcurrentHashMap<>();
 
-    // Written by the team thread, read by other threads (e.g. tests, later the GUI)
-    private final Map<String, Long> bestLapMs = new ConcurrentHashMap<>();
-    private final AtomicInteger eventsReceived = new AtomicInteger();
+    /** Cars that have been called to the pit and have not yet stopped (value: pit stops at call time).
+     * Only the team thread uses this map (thread confinement), so it needs no synchronization.
+     */
+    private final Map<UUID, Integer> calledAtPitStops = new HashMap<>();
 
-    public Team(String name, BlockingQueue<LapEvent> inbox) {
+    // Written by the team thread
+    private final AtomicInteger telemetryReceived = new AtomicInteger();
+    private final AtomicInteger boxCallsSent = new AtomicInteger();
+
+    public Team(String name, BlockingQueue<TelemetryMessage> telemetry, double wearLimit) {
         this.name = name;
-        this.inbox = inbox;
+        this.telemetry = telemetry;
+        this.wearLimit = wearLimit;
+    }
+
+    /** Connects a car's radio queue. Call before the team thread is started. */
+    public void registerCar(UUID carId, Queue<RadioMessage> radio) {
+        radios.put(carId, radio);
     }
 
     @Override
     public void run() {
         try {
             while (true) {
-                // COMMUNICATION: sleeps here until a car has put an event into the queue
-                LapEvent event = inbox.take();
-                handle(event);
+                // COMMUNICATION: sleeps here until a car has written telemetry
+                TelemetryMessage message = telemetry.take();
+                handle(message);
+                telemetryReceived.incrementAndGet();
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();   // interrupt = end of the race, leave the loop
         }
     }
 
-    private void handle(LapEvent event) {
-        bestLapMs.merge(event.carName(), event.lapTimeMs(), Math::min);
-        eventsReceived.incrementAndGet();         // last: whoever sees the count also sees the data
+    private void handle(TelemetryMessage message) {
+        Queue<RadioMessage> radio = radios.get(message.carId());
+        if (radio == null) {
+            return;
+        }
+
+        Integer calledAt = calledAtPitStops.get(message.carId());
+        if (calledAt != null) {
+            if (message.pitStops() <= calledAt) {
+                return; // already called, the car has not stopped yet
+            }
+            calledAtPitStops.remove(message.carId()); // the stop has happened
+        }
+
+        if (message.tireWear() >= wearLimit) {
+            // COMMUNICATION: radio to this car, never waits
+            radio.offer(new RadioMessage(RadioMessage.Command.BOX_NEXT_OPPORTUNITY));
+            calledAtPitStops.put(message.carId(), message.pitStops());
+            boxCallsSent.incrementAndGet();
+        }
     }
 
     public String getName() { return name; }
-    public int getEventsReceived() { return eventsReceived.get(); }
+    public int getTelemetryReceived() { return telemetryReceived.get(); }
+    public int getBoxCallsSent() { return boxCallsSent.get(); }
 
-    public OptionalLong getBestLapMs(String carName) {
-        Long value = bestLapMs.get(carName);
-        return value == null ? OptionalLong.empty() : OptionalLong.of(value);
-    }
 }
