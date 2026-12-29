@@ -13,7 +13,7 @@ public class RaceTrackFactory
      * Creates a Racetrack length = 200 Segments, width 3 to 6 Tiles.
      * @return RaceTracke
      */
-    public RaceTrack createTrackOne()
+    public static RaceTrack createTrackOne()
     {
         ArrayList<Segment> segments = new ArrayList<>();
         SegmentFactory segmentFactory = new SegmentFactory();

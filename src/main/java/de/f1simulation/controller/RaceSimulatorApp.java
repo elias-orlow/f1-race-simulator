@@ -34,7 +34,7 @@ public class RaceSimulatorApp extends Game {
     public void startRace(RaceSetup setup) {
         raceController.prepareRace(setup);
         changeScreen(new RaceScreen(this));
-        // TODO: Open RaceScreen
+
         // TODO: Start simulation threads
     }
 

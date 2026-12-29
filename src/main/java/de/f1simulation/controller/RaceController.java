@@ -2,6 +2,8 @@ package de.f1simulation.controller;
 
 import de.f1simulation.config.SetupConstants;
 import de.f1simulation.model.RaceSetup;
+import de.f1simulation.model.factory.RaceTrackFactory;
+import de.f1simulation.model.track.RaceTrack;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,10 +15,10 @@ import java.util.Map;
  */
 public class RaceController {
 
+    private RaceTrack raceTrack;
+
     private final List<Thread> carThreads = new ArrayList<>();
     private final Map<Integer, Thread> cars = new HashMap<>();
-
-    private RaceSetup currentSetup;
 
     public void prepareRace(RaceSetup setup) {
 
@@ -29,13 +31,22 @@ public class RaceController {
             );
         }
 
-        this.currentSetup = setup;
 
         System.out.println("Race configured:");
         System.out.println("Track: " + setup.track());
         System.out.println("Cars: " + setup.carCount());
 
-        // TODO: Initialize race model
+        raceTrack = chooseRaceTrack(setup.track());
+
+        System.out.println(raceTrack.getSegments().toArray().length);
+    }
+
+    private RaceTrack chooseRaceTrack(RaceSetup.Track currentTrack){
+        switch (currentTrack){
+            case MONACO -> {
+                return RaceTrackFactory.createTrackOne();
+            } default -> throw new IllegalArgumentException("The selected track does not exist.");
+        }
     }
 
     public void startRace(){
