@@ -1,8 +1,9 @@
 package de.f1simulation.model;
 
 import java.util.ArrayList;
+import java.util.List;
 
-import de.f1simulation.model.mockups.MockTile;
+import de.f1simulation.model.track.Tile;
 
 public class PointSegment {
     private ArrayList<OrientedPoint2> centerPoints;
@@ -10,9 +11,9 @@ public class PointSegment {
     private ArrayList<OrientedPoint2> rightBound;
     private ArrayList<ArrayList<OrientedPoint2>> carMiddleLanes;
 
-    private MockTile[] tiles;
+    private List<Tile> tiles;
 
-    public PointSegment(MockTile[] tiles) {
+    public PointSegment(List<Tile> tiles) {
         this.tiles = tiles;
         this.centerPoints = new ArrayList<OrientedPoint2>();
 
@@ -20,7 +21,7 @@ public class PointSegment {
         this.rightBound = new ArrayList<OrientedPoint2>();
 
         this.carMiddleLanes = new ArrayList<ArrayList<OrientedPoint2>>();
-        for (int i = 0; i < tiles.length; i++) {
+        for (int i = 0; i < tiles.size(); i++) {
             ArrayList<OrientedPoint2> middleLane = new ArrayList<OrientedPoint2>();
             this.carMiddleLanes.add(middleLane);
         }
@@ -31,7 +32,7 @@ public class PointSegment {
     }
 
     public int getTileNum() {
-        return this.tiles.length;
+        return this.tiles.size();
     }
 
     public void addCenterPoint(OrientedPoint2 point) {
@@ -50,7 +51,7 @@ public class PointSegment {
         return carMiddleLanes;
     }
 
-    public MockTile[] getTiles() {
+    public List<Tile> getTiles() {
         return tiles;
     }
 
@@ -70,7 +71,7 @@ public class PointSegment {
         this.carMiddleLanes = carMiddleLanes;
     }
 
-    public void setTiles(MockTile[] tiles) {
+    public void setTiles(List<Tile> tiles) {
         this.tiles = tiles;
     }
 

@@ -1,6 +1,7 @@
 package de.f1simulation.controller;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix3;
@@ -9,8 +10,8 @@ import com.badlogic.gdx.math.Vector2;
 import de.f1simulation.model.OrientedPoint2;
 import de.f1simulation.model.PointRacetrack;
 import de.f1simulation.model.PointSegment;
-import de.f1simulation.model.mockups.MockRacetrack;
-import de.f1simulation.model.mockups.MockSegment;
+import de.f1simulation.model.track.RaceTrack;
+import de.f1simulation.model.track.Segment;
 
 /**
  * Can be used to map a list of mock-segments to a list of oriented 2D Points.
@@ -18,7 +19,7 @@ import de.f1simulation.model.mockups.MockSegment;
 public class Racetrack2DMapper {
     private static final float TILE_WIDTH = 3.0f;
     private static final float EXTRA_BORDER_OFFSET = 1.0f;
-    private static final int MAX_TILE_NUMBER = 3;
+    private static final int MAX_TILE_NUMBER = 10; //TODO: flo - 3, jan - 6
 
     private int initXOffset;
     private int initYOffset;
@@ -32,8 +33,8 @@ public class Racetrack2DMapper {
         this.pointResolution = pointResolution;
     }
 
-    public PointRacetrack mapTo2DPointRacetrack(MockRacetrack racetrack) {
-        ArrayList<MockSegment> track = racetrack.getTrack();
+    public PointRacetrack mapTo2DPointRacetrack(RaceTrack racetrack) {
+        List<Segment> track = racetrack.getSegments();
         ArrayList<PointSegment> pointTrack = calculateMiddleLine(track);
         // add left and right bounds as well as middle lanes for each segment
         addBoundsAndMiddleLanes(pointTrack);
@@ -79,7 +80,7 @@ public class Racetrack2DMapper {
         }
     }
 
-    private ArrayList<PointSegment> calculateMiddleLine(ArrayList<MockSegment> track) {
+    private ArrayList<PointSegment> calculateMiddleLine(List<Segment> track) {
         // list of points, each one with an angle pointing towards the track direction
         ArrayList<PointSegment> segments = new ArrayList<PointSegment>();
 
@@ -88,7 +89,7 @@ public class Racetrack2DMapper {
 
         // loop through the racetrack list
         for (int i = 0; i < track.size(); i++) {
-            MockSegment s = track.get(i);
+            Segment s = track.get(i);
             PointSegment pointSegment = new PointSegment(s.getTiles());
 
             // get current position. The next point will start at this position and be

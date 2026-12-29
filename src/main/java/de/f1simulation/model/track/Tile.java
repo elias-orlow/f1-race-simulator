@@ -11,12 +11,19 @@ import java.util.concurrent.TimeUnit;
  */
 public class Tile {
 
+    private UUID id;
+
+    public UUID getId() {
+        return id;
+    }
+
     // Protect the occupancy state against concurrent modifications.
     private final Semaphore mutex = new Semaphore(1, true);
     // Unique identifier of the car currently occupying this tile.
     private volatile UUID occupyingCarId;
 
-    public Tile() {
+    public Tile(UUID id) {
+        this.id = id;
         this.occupyingCarId = null;
     }
 

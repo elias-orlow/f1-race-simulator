@@ -9,9 +9,7 @@ import de.f1simulation.controller.RaceSimulatorApp;
 import de.f1simulation.controller.Racetrack2DMapper;
 import de.f1simulation.controller.Racetrack2DRenderer;
 import de.f1simulation.model.PointRacetrack;
-import de.f1simulation.model.mockups.MockRacetrack;
-import de.f1simulation.model.mockups.MockSegment;
-import de.f1simulation.model.mockups.MockTile;
+import de.f1simulation.model.track.RaceTrack;
 
 import java.util.ArrayList;
 import java.util.UUID;
@@ -20,9 +18,11 @@ import java.util.UUID;
 public class RaceScreen extends ScreenAdapter {
 
     private final RaceSimulatorApp app;
+    private final RaceTrack track;
 
-    public RaceScreen (RaceSimulatorApp app){
+    public RaceScreen (RaceSimulatorApp app, RaceTrack track){
         this.app = app;
+        this.track = track;
 
     }
 
@@ -30,7 +30,7 @@ public class RaceScreen extends ScreenAdapter {
     // number of points per segment
     private static final int RESOLUTION = 100;
     // scales the shapeRenderer
-    private static final float RENDER_SCALE = 10f;
+    private static final float RENDER_SCALE = 2f;
 
     // currently renders the track
     private ShapeRenderer shapeRenderer;
@@ -58,51 +58,51 @@ public class RaceScreen extends ScreenAdapter {
         shapeRenderer.scale(RENDER_SCALE, RENDER_SCALE, 1f);
 
         // create test racetrack
-        ArrayList<MockSegment> track = createTestRacetrack();
+        //ArrayList<MockSegment> track = createTestRacetrack();
 
         // map track to 2D
-        Racetrack2DMapper mapper2D = new Racetrack2DMapper(60, 15, 15, RESOLUTION);
-        PointRacetrack pointRacetrack = mapper2D.mapTo2DPointRacetrack(new MockRacetrack(track));
+        Racetrack2DMapper mapper2D = new Racetrack2DMapper(0, 0, 0, RESOLUTION);
+        PointRacetrack pointRacetrack = mapper2D.mapTo2DPointRacetrack(this.track);
 
         // send to render
         renderPositionsToScreen(pointRacetrack);
     }
 
-    /**
-     * Temporary Method for creating test racetrack
-     */
-    private ArrayList<MockSegment> createTestRacetrack() {
-        MockTile[] usedSegementThreeWidth = new MockTile[3];
-        usedSegementThreeWidth[0] = new MockTile(UUID.randomUUID());
-        usedSegementThreeWidth[2] = new MockTile(UUID.randomUUID());
-
-        MockTile[] usedSegementTwoWidth = new MockTile[2];
-        usedSegementTwoWidth[1] = new MockTile(UUID.randomUUID());
-
-        MockTile[] usedSegementOneWidth = new MockTile[1];
-        usedSegementOneWidth[0] = new MockTile(UUID.randomUUID());
-
-        ArrayList<MockSegment> track = new ArrayList<MockSegment>();
-        track.add(new MockSegment(0f, usedSegementThreeWidth)); // Start/Ziel-Gerade (breit)
-        track.add(new MockSegment(0, new MockTile[3]));
-        track.add(new MockSegment(-45, new MockTile[2])); // Anbremszone
-        track.add(new MockSegment(-45, new MockTile[1])); // Enge 90°-Kurve (schmal)
-        track.add(new MockSegment(0, usedSegementOneWidth)); // Kurzes, enges Verbindungsstück
-        track.add(new MockSegment(-45, new MockTile[2])); // Kurvenausgang öffnet sich
-        track.add(new MockSegment(-45, new MockTile[2]));
-        track.add(new MockSegment(0, new MockTile[3])); // Gegengerade (breit)
-        track.add(new MockSegment(0, new MockTile[3]));
-        track.add(new MockSegment(45, usedSegementTwoWidth)); // Schikane (Rechtsknick)
-        track.add(new MockSegment(-45, new MockTile[2])); // Schikane (Linksknick)
-        track.add(new MockSegment(-45, new MockTile[2]));
-        track.add(new MockSegment(-45, new MockTile[1])); // Enge Kurvenpassage
-        track.add(new MockSegment(0, new MockTile[2])); // Kurze Gerade nach oben
-        track.add(new MockSegment(-45, new MockTile[2]));
-        track.add(new MockSegment(-45, new MockTile[2]));
-        track.add(new MockSegment(45, new MockTile[2])); // „Bus-Stop“-Schikane vor Start/Ziel
-        track.add(new MockSegment(-45, new MockTile[3])); // Rausbeschleunigen auf Start/Ziel
-        return track;
-    }
+//    /**
+//     * Temporary Method for creating test racetrack
+//     */
+//    private ArrayList<MockSegment> createTestRacetrack() {
+//        MockTile[] usedSegementThreeWidth = new MockTile[3];
+//        usedSegementThreeWidth[0] = new MockTile(UUID.randomUUID());
+//        usedSegementThreeWidth[2] = new MockTile(UUID.randomUUID());
+//
+//        MockTile[] usedSegementTwoWidth = new MockTile[2];
+//        usedSegementTwoWidth[1] = new MockTile(UUID.randomUUID());
+//
+//        MockTile[] usedSegementOneWidth = new MockTile[1];
+//        usedSegementOneWidth[0] = new MockTile(UUID.randomUUID());
+//
+//        ArrayList<MockSegment> track = new ArrayList<MockSegment>();
+//        track.add(new MockSegment(0f, usedSegementThreeWidth)); // Start/Ziel-Gerade (breit)
+//        track.add(new MockSegment(0, new MockTile[3]));
+//        track.add(new MockSegment(-45, new MockTile[2])); // Anbremszone
+//        track.add(new MockSegment(-45, new MockTile[1])); // Enge 90°-Kurve (schmal)
+//        track.add(new MockSegment(0, usedSegementOneWidth)); // Kurzes, enges Verbindungsstück
+//        track.add(new MockSegment(-45, new MockTile[2])); // Kurvenausgang öffnet sich
+//        track.add(new MockSegment(-45, new MockTile[2]));
+//        track.add(new MockSegment(0, new MockTile[3])); // Gegengerade (breit)
+//        track.add(new MockSegment(0, new MockTile[3]));
+//        track.add(new MockSegment(45, usedSegementTwoWidth)); // Schikane (Rechtsknick)
+//        track.add(new MockSegment(-45, new MockTile[2])); // Schikane (Linksknick)
+//        track.add(new MockSegment(-45, new MockTile[2]));
+//        track.add(new MockSegment(-45, new MockTile[1])); // Enge Kurvenpassage
+//        track.add(new MockSegment(0, new MockTile[2])); // Kurze Gerade nach oben
+//        track.add(new MockSegment(-45, new MockTile[2]));
+//        track.add(new MockSegment(-45, new MockTile[2]));
+//        track.add(new MockSegment(45, new MockTile[2])); // „Bus-Stop“-Schikane vor Start/Ziel
+//        track.add(new MockSegment(-45, new MockTile[3])); // Rausbeschleunigen auf Start/Ziel
+//        return track;
+//    }
 
     /**
      * Temporary Method for creating test color palette

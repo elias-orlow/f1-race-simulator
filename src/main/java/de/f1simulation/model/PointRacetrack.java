@@ -1,9 +1,10 @@
 package de.f1simulation.model;
 
 import java.util.ArrayList;
+import java.util.List;
 
-import de.f1simulation.model.mockups.MockRacetrack;
-import de.f1simulation.model.mockups.MockSegment;
+import de.f1simulation.model.track.RaceTrack;
+import de.f1simulation.model.track.Segment;
 
 public class PointRacetrack {
     private ArrayList<PointSegment> pointTrack;
@@ -16,8 +17,8 @@ public class PointRacetrack {
         return pointTrack;
     }
 
-    public void updateCarTileState(MockRacetrack newRacetrack) {
-        ArrayList<MockSegment> newSegments = newRacetrack.getTrack();
+    public void updateCarTileState(RaceTrack newRacetrack) {
+        List<Segment> newSegments = newRacetrack.getSegments();
         if (this.pointTrack.size() != newSegments.size()) {
             throw new IllegalArgumentException("Not Compatible Racetracks");
         }

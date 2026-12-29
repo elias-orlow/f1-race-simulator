@@ -49,6 +49,10 @@ public class RaceController {
         }
     }
 
+    public RaceTrack getRaceTrack() {
+        return raceTrack;
+    }
+
     public void startRace(){
         // TODO: Initialize and start simulation threads
     }

@@ -10,13 +10,13 @@ public class Segment {
 
     // UI variables - geometric properties
     private final int length;
-    private final double angle;
+    private final float angle;
 
     // No need of CopyOnWriteArrayList because the list stay unchangeable during the race
     private final List<Tile> tiles;
 
 
-    public Segment(ArrayList<Tile> tiles, int length, double angle) {
+    public Segment(ArrayList<Tile> tiles, int length, float angle) {
         this.tiles = verifyAndAllocate(tiles);
 
         if (length <= 0) {
@@ -51,7 +51,7 @@ public class Segment {
         return length;
     }
 
-    public double getAngle() {
+    public float getAngle() {
         return angle;
     }
 

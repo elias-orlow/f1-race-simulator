@@ -33,8 +33,8 @@ public class Racetrack2DRenderer {
 
                 drawLineFromPoints(shapeRenderer, middleLane, Color.GRAY, 0);
 
-                if (ps.getTiles()[i] != null) {
-                    Color highlightColor = fromPalette(ps.getTiles()[i].getId(), ApplicationConstants.CAR_COLORS);
+                if (ps.getTiles().get(i) != null) {
+                    Color highlightColor = fromPalette(ps.getTiles().get(i).getId(), ApplicationConstants.CAR_COLORS);
                     drawThickRectangle(shapeRenderer,
                             calculateRectPointsForCar(middleLane.get(centerPointIndex), CAR_LEN, CAR_HEIGTH),
                             LINE_THICKNESS,
