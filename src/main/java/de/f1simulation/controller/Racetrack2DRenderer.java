@@ -8,8 +8,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Matrix3;
 import com.badlogic.gdx.math.Vector2;
-
-import de.f1simulation.GlobalConstantsFlo;
+import de.f1simulation.config.ApplicationConstants;
 import de.f1simulation.model.OrientedPoint2;
 import de.f1simulation.model.PointRacetrack;
 import de.f1simulation.model.PointSegment;
@@ -35,7 +34,7 @@ public class Racetrack2DRenderer {
                 drawLineFromPoints(shapeRenderer, middleLane, Color.GRAY, 0);
 
                 if (ps.getTiles()[i] != null) {
-                    Color highlightColor = fromPalette(ps.getTiles()[i].getId(), GlobalConstantsFlo.CAR_COLORS);
+                    Color highlightColor = fromPalette(ps.getTiles()[i].getId(), ApplicationConstants.CAR_COLORS);
                     drawThickRectangle(shapeRenderer,
                             calculateRectPointsForCar(middleLane.get(centerPointIndex), CAR_LEN, CAR_HEIGTH),
                             LINE_THICKNESS,

@@ -1,5 +1,9 @@
 package de.f1simulation.config;
 
+import com.badlogic.gdx.graphics.Color;
+
+import java.util.ArrayList;
+
 public class ApplicationConstants {
 
     public static final int START_WINDOW_WIDTH = 1280;
@@ -18,4 +22,6 @@ public class ApplicationConstants {
     public static final int MAXIMAL_LIMITS = -1; // no limit
 
     public static final int STANDARD_ACTOR_WIDTH = 600;
+
+    public static final ArrayList<Color> CAR_COLORS = new ArrayList<>();
 }

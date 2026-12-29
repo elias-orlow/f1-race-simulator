@@ -1,14 +1,11 @@
-package de.f1simulation.view;
+package de.f1simulation.view.screens;
 
-import java.util.ArrayList;
-import java.util.UUID;
-
-import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
-
-import de.f1simulation.GlobalConstantsFlo;
+import de.f1simulation.config.ApplicationConstants;
+import de.f1simulation.controller.RaceSimulatorApp;
 import de.f1simulation.controller.Racetrack2DMapper;
 import de.f1simulation.controller.Racetrack2DRenderer;
 import de.f1simulation.model.PointRacetrack;
@@ -16,7 +13,19 @@ import de.f1simulation.model.mockups.MockRacetrack;
 import de.f1simulation.model.mockups.MockSegment;
 import de.f1simulation.model.mockups.MockTile;
 
-public class RaceApplication extends ApplicationAdapter {
+import java.util.ArrayList;
+import java.util.UUID;
+
+
+public class RaceScreen extends ScreenAdapter {
+
+    private final RaceSimulatorApp app;
+
+    public RaceScreen (RaceSimulatorApp app){
+        this.app = app;
+
+    }
+
 
     // number of points per segment
     private static final int RESOLUTION = 100;
@@ -29,7 +38,7 @@ public class RaceApplication extends ApplicationAdapter {
     private PointRacetrack pointRacetrack;
 
     @Override
-    public void create() {
+    public void show() {
         System.out.println("Application created");
 
         /*
@@ -100,15 +109,15 @@ public class RaceApplication extends ApplicationAdapter {
      */
     private void createTestColorPalette() {
         // CAR_COLORS.add(Color.BLUE);
-        GlobalConstantsFlo.CAR_COLORS.add(Color.RED);
+        ApplicationConstants.CAR_COLORS.add(Color.RED);
         // CAR_COLORS.add(Color.GREEN);
-        GlobalConstantsFlo.CAR_COLORS.add(Color.ORANGE);
-        GlobalConstantsFlo.CAR_COLORS.add(Color.PURPLE);
-        GlobalConstantsFlo.CAR_COLORS.add(Color.CYAN);
-        GlobalConstantsFlo.CAR_COLORS.add(Color.PINK);
-        GlobalConstantsFlo.CAR_COLORS.add(Color.YELLOW);
-        GlobalConstantsFlo.CAR_COLORS.add(Color.BROWN);
-        GlobalConstantsFlo.CAR_COLORS.add(Color.TEAL);
+        ApplicationConstants.CAR_COLORS.add(Color.ORANGE);
+        ApplicationConstants.CAR_COLORS.add(Color.PURPLE);
+        ApplicationConstants.CAR_COLORS.add(Color.CYAN);
+        ApplicationConstants.CAR_COLORS.add(Color.PINK);
+        ApplicationConstants.CAR_COLORS.add(Color.YELLOW);
+        ApplicationConstants.CAR_COLORS.add(Color.BROWN);
+        ApplicationConstants.CAR_COLORS.add(Color.TEAL);
     }
 
     /**
@@ -119,7 +128,7 @@ public class RaceApplication extends ApplicationAdapter {
     }
 
     @Override
-    public void render() {
+    public void render(float delta) {
         ScreenUtils.clear(0.1f, 0.15f, 0.2f, 1f);
 
         Racetrack2DRenderer.render(this.shapeRenderer, this.pointRacetrack);
@@ -148,4 +157,5 @@ public class RaceApplication extends ApplicationAdapter {
             shapeRenderer.dispose();
         }
     }
+
 }
