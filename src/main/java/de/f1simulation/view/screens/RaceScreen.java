@@ -30,7 +30,7 @@ public class RaceScreen extends ScreenAdapter {
     // number of points per segment
     private static final int RESOLUTION = 100;
     // scales the shapeRenderer
-    private static final float RENDER_SCALE = 2f;
+    private static final float RENDER_SCALE = 6f;
 
     // currently renders the track
     private ShapeRenderer shapeRenderer;
@@ -61,7 +61,7 @@ public class RaceScreen extends ScreenAdapter {
         //ArrayList<MockSegment> track = createTestRacetrack();
 
         // map track to 2D
-        Racetrack2DMapper mapper2D = new Racetrack2DMapper(0, 0, 0, RESOLUTION);
+        Racetrack2DMapper mapper2D = new Racetrack2DMapper(100, 40, 0, RESOLUTION);
         PointRacetrack pointRacetrack = mapper2D.mapTo2DPointRacetrack(this.track);
 
         // send to render

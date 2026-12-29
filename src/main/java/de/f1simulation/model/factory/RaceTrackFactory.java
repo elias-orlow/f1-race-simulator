@@ -94,4 +94,40 @@ public class RaceTrackFactory
 
         return new RaceTrack(segments);
     }
+
+    /**
+     * Creates a small oval racetrack consisting of 30 segments
+     * with a variable width of 3 to 6 tiles.
+     *
+     * @return the generated racetrack
+     */
+    public static RaceTrack createTrackTwo() {
+        ArrayList<Segment> segments = new ArrayList<>();
+        SegmentFactory segmentFactory = new SegmentFactory();
+
+        for (int half = 0; half < 2; half++) {
+
+            // Straight (6 segments)
+            for (int i = 0; i < 4; i++)
+                segments.add(segmentFactory.createSegment(6, 0f));
+
+            for (int i = 0; i < 2; i++)
+                segments.add(segmentFactory.createSegment(5, 0f));
+
+            // 180-degree left turn (9 segments)
+            for (int i = 0; i < 3; i++)
+                segments.add(segmentFactory.createSegment(4, -20f));
+
+            for (int i = 0; i < 3; i++)
+                segments.add(segmentFactory.createSegment(3, -20f));
+
+            for (int i = 0; i < 2; i++)
+                segments.add(segmentFactory.createSegment(4, -20f));
+
+            segments.add(segmentFactory.createSegment(5, -20f));
+        }
+
+        return new RaceTrack(segments);
+    }
+
 }

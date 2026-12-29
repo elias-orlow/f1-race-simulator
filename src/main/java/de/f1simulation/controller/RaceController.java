@@ -45,7 +45,11 @@ public class RaceController {
         switch (currentTrack){
             case MONACO -> {
                 return RaceTrackFactory.createTrackOne();
-            } default -> throw new IllegalArgumentException("The selected track does not exist.");
+            }
+            case BARCELONA -> {
+                return RaceTrackFactory.createTrackTwo();
+            }
+            default -> throw new IllegalArgumentException("The selected track does not exist.");
         }
     }
 
