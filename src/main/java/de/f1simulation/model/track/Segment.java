@@ -6,7 +6,7 @@ import java.util.Objects;
 
 public class Segment {
 
-    private static final int MAX_TILE_COUNT = 5;
+    private static final int MAX_TILE_COUNT = 10;
 
     // UI variables - geometric properties
     private final int length;

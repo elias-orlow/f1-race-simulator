@@ -34,7 +34,7 @@ public class Tile {
      */
     public boolean tryOccupy(UUID carID) throws InterruptedException {
         Objects.requireNonNull(carID);
-
+        // TODO: explain why?
         if (occupyingCarId != null) {
             return false;
         }
@@ -42,7 +42,7 @@ public class Tile {
         if (!mutex.tryAcquire(0, TimeUnit.SECONDS)) {
             return false;
         }
-
+        // TODO: interrupt before try block -> what will happen?
         try {
             if (occupyingCarId != null) {
                 return false;

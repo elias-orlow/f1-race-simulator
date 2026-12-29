@@ -1,7 +1,7 @@
-package de.f1simulation.Factory;
+package de.f1simulation.model.factory;
 
-import de.f1simulation.model.RaceTrack;
-import de.f1simulation.model.Segment;
+import de.f1simulation.model.track.RaceTrack;
+import de.f1simulation.model.track.Segment;
 import java.util.ArrayList;
 
 /**
