@@ -19,7 +19,6 @@ public class RaceSimulatorApp extends Game {
     public void create() {
         raceController = new RaceController();
         showMenu();
-
         System.out.println("Application created");
     }
 
@@ -33,8 +32,7 @@ public class RaceSimulatorApp extends Game {
 
     public void startRace(RaceSetup setup) {
         raceController.prepareRace(setup);
-        changeScreen(new RaceScreen(this, raceController.getRaceTrack()));
-
+        changeScreen(new RaceScreen(this, raceController.getPointRaceTrack()));
         // TODO: Start simulation threads
     }
 

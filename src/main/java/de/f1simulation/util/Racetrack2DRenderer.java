@@ -1,25 +1,27 @@
-package de.f1simulation.controller;
+package de.f1simulation.util;
 
 import java.util.ArrayList;
 import java.util.UUID;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Matrix3;
 import com.badlogic.gdx.math.Vector2;
 import de.f1simulation.config.ApplicationConstants;
-import de.f1simulation.model.OrientedPoint2;
-import de.f1simulation.model.PointRacetrack;
-import de.f1simulation.model.PointSegment;
+import de.f1simulation.model.render.OrientedPoint2;
+import de.f1simulation.model.render.PointRacetrack;
+import de.f1simulation.model.render.PointSegment;
 
 public class Racetrack2DRenderer {
 
-    private static final float CAR_LEN = 5f;
-    private static final float CAR_HEIGTH = 2f;
-    private static final float LINE_THICKNESS = 0.2f;
+    private static final float CAR_LEN = 7f;
+    private static final float CAR_HEIGTH = 3f;
+    private static final float LINE_THICKNESS = 0.3f;
 
-    public static void render(ShapeRenderer shapeRenderer, PointRacetrack racetrack) {
+    public static void render(ShapeRenderer shapeRenderer, SpriteBatch spriteBatch, Texture carTexture, PointRacetrack racetrack) {
         ArrayList<PointSegment> pointSegments = racetrack.getPointTrack();
 
         for (PointSegment ps : pointSegments) {
@@ -33,14 +35,31 @@ public class Racetrack2DRenderer {
 
                 drawLineFromPoints(shapeRenderer, middleLane, Color.GRAY, 0);
 
-                if (ps.getTiles().get(i) != null) {
-                    Color highlightColor = fromPalette(ps.getTiles().get(i).getId(), ApplicationConstants.CAR_COLORS);
+                UUID occupyingCarId = ps.getTiles().get(i).getOccupyingCarId();
+                if (occupyingCarId != null) {
+                    Color highlightColor = colorFromUUIDHash(occupyingCarId);
+                    OrientedPoint2 centerPoint = middleLane.get(centerPointIndex);
+                
+                    spriteBatch.begin();
+                    spriteBatch.draw(
+                        carTexture,
+                        centerPoint.x - CAR_LEN / 2f, centerPoint.y - CAR_HEIGTH / 2f,
+                        CAR_LEN / 2f, CAR_HEIGTH / 2f,
+                        CAR_LEN, CAR_HEIGTH,
+                        1f, 1f,
+                        centerPoint.getOrientationAngle(),
+                        0, 0,
+                        carTexture.getWidth(), carTexture.getHeight(),
+                        false, false
+                    );
+                    spriteBatch.end();
+
                     drawThickRectangle(shapeRenderer,
-                            calculateRectPointsForCar(middleLane.get(centerPointIndex), CAR_LEN, CAR_HEIGTH),
+                            calculateRectPointsForCar(centerPoint, CAR_LEN, CAR_HEIGTH),
                             LINE_THICKNESS,
                             highlightColor);
-                }
 
+                }
             }
         }
     }
@@ -74,14 +93,10 @@ public class Racetrack2DRenderer {
         return rectPointComponents;
     }
 
-    // NOTE: NUR FÜR TESTING; IST AI WRITTEN
-    private static Color fromPalette(UUID uuid, ArrayList<Color> palette) {
-        if (palette.isEmpty()) {
-            throw new IllegalArgumentException("Palette must not be empty");
-        }
-        long mixed = uuid.getMostSignificantBits() ^ uuid.getLeastSignificantBits();
-        int index = (int) Math.floorMod(mixed, (long) palette.size());
-        return palette.get(index);
+    private static Color colorFromUUIDHash(UUID uuid) {
+        ArrayList<Color> colors = ApplicationConstants.CAR_COLORS; 
+        int index = Math.floorMod(uuid.hashCode(), colors.size());;
+        return colors.get(index);
     }
 
     /**

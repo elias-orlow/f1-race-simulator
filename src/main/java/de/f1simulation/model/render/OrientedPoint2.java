@@ -1,4 +1,4 @@
-package de.f1simulation.model;
+package de.f1simulation.model.render;
 
 import com.badlogic.gdx.math.Vector2;
 

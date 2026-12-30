@@ -1,4 +1,4 @@
-package de.f1simulation.controller;
+package de.f1simulation.util;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -7,9 +7,10 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix3;
 import com.badlogic.gdx.math.Vector2;
 
-import de.f1simulation.model.OrientedPoint2;
-import de.f1simulation.model.PointRacetrack;
-import de.f1simulation.model.PointSegment;
+import de.f1simulation.controller.PointShifter;
+import de.f1simulation.model.render.OrientedPoint2;
+import de.f1simulation.model.render.PointRacetrack;
+import de.f1simulation.model.render.PointSegment;
 import de.f1simulation.model.track.RaceTrack;
 import de.f1simulation.model.track.Segment;
 
@@ -19,7 +20,7 @@ import de.f1simulation.model.track.Segment;
 public class Racetrack2DMapper {
     private static final float TILE_WIDTH = 3.0f;
     private static final float EXTRA_BORDER_OFFSET = 1.0f;
-    private static final int MAX_TILE_NUMBER = 10; //TODO: flo - 3, jan - 6
+    private static final int MAX_TILE_NUMBER = 10; //TODO: flo - 3, jan - 6 => FLO: "So lange es gut aussieht ist mir das egal"
 
     private int initXOffset;
     private int initYOffset;

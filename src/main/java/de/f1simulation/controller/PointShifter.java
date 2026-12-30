@@ -6,7 +6,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix3;
 import com.badlogic.gdx.math.Vector2;
 
-import de.f1simulation.model.OrientedPoint2;
+import de.f1simulation.model.render.OrientedPoint2;
 
 /**
  * Can be used to shift all the point within a reference list of orientedpoint2
