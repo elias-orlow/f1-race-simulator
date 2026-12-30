@@ -3,6 +3,7 @@ package de.f1simulation.controller;
 import de.f1simulation.config.ApplicationConstants;
 import de.f1simulation.config.SetupConstants;
 import de.f1simulation.model.RaceSetup;
+import de.f1simulation.model.RaceTrackConfig;
 import de.f1simulation.model.factory.RaceTrackFactory;
 import de.f1simulation.model.render.PointRacetrack;
 import de.f1simulation.model.track.RaceTrack;
@@ -20,6 +21,7 @@ public class RaceController {
 
     private RaceTrack raceTrack;
     private PointRacetrack pointRaceTrack;
+    private RaceTrackConfig raceTrackConfig;
 
     private final List<Thread> carThreads = new ArrayList<>();
     private final Map<Integer, Thread> cars = new HashMap<>();
@@ -37,24 +39,27 @@ public class RaceController {
         System.out.println("Race configured:");
         System.out.println("Track: " + setup.track());
         System.out.println("Cars: " + setup.carCount());
-        this.raceTrack = chooseRaceTrack(setup.track());
+
+        this.raceTrackConfig = chooseRaceTrack(setup.track());
+        this.raceTrack = raceTrackConfig.track();
+
         System.out.println(raceTrack.getSegments().toArray().length);
 
         // create racetrack data object that can be rendered on screen
-        Racetrack2DMapper mapper2D = new Racetrack2DMapper(ApplicationConstants.TRACK_X_OFFSET,
-                ApplicationConstants.TRACK_Y_OFFSET, ApplicationConstants.TRACK_ANLGE_DEG,
+        Racetrack2DMapper mapper2D = new Racetrack2DMapper(raceTrackConfig.xOffset(),
+                raceTrackConfig.yOffset(), raceTrackConfig.rotationAngle(),
                 ApplicationConstants.RESOLUTION);
         this.pointRaceTrack = mapper2D.mapTo2DPointRacetrack(raceTrack);
-        // TODO Record fuer RaceTrackConfig, in der der RaceTrack und jeweils Offset, Angle, Scale gespeichert ist?
     }
 
-    private RaceTrack chooseRaceTrack(RaceSetup.Track currentTrack) {
-        switch (currentTrack) {
+    private RaceTrackConfig chooseRaceTrack(RaceSetup.Track currentTrack) {
+        
+        switch (currentTrack) { 
             case MONACO -> {
-                return RaceTrackFactory.createTrackOne();
+                return RaceTrackFactory.createTrackOneConfig();
             }
             case BARCELONA -> {
-                return RaceTrackFactory.createTrackTwo();
+                return RaceTrackFactory.createTrackTwoConfig();
             }
             default -> throw new IllegalArgumentException("The selected track does not exist.");
         }
@@ -66,6 +71,10 @@ public class RaceController {
 
     public PointRacetrack getPointRaceTrack() {
         return this.pointRaceTrack;
+    }
+
+    public RaceTrackConfig getRaceTrackConfig() {
+        return this.raceTrackConfig;
     }
 
     public void startRace() {

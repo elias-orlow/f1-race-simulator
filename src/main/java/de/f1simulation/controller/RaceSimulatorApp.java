@@ -22,7 +22,7 @@ public class RaceSimulatorApp extends Game {
         System.out.println("Application created");
     }
 
-    public void showMenu(){
+    public void showMenu() {
         changeScreen(new MenuScreen(this));
     }
 
@@ -32,18 +32,19 @@ public class RaceSimulatorApp extends Game {
 
     public void startRace(RaceSetup setup) {
         raceController.prepareRace(setup);
-        changeScreen(new RaceScreen(this, raceController.getPointRaceTrack()));
+        changeScreen(new RaceScreen(this, raceController.getPointRaceTrack(),
+                raceController.getRaceTrackConfig().worldWidth(), raceController.getRaceTrackConfig().worldHeigth()));
         // TODO: Start simulation threads
     }
 
-    private void changeScreen(Screen nextScreen){
+    private void changeScreen(Screen nextScreen) {
         Screen previousScreen = getScreen();
 
         // hides the previous screen and assigns the new one
         setScreen(nextScreen);
 
         // LibGDX does not automatically destroy the previous screen
-        if (previousScreen != null){
+        if (previousScreen != null) {
             previousScreen.dispose();
         }
     }
@@ -73,7 +74,7 @@ public class RaceSimulatorApp extends Game {
         Screen currentScreen = getScreen();
         setScreen(null);
 
-        if (currentScreen != null){
+        if (currentScreen != null) {
             currentScreen.dispose();
         }
 

@@ -26,17 +26,22 @@ public class RaceScreen extends ScreenAdapter {
     private Camera camera;
     private Viewport viewport;
 
+    private float worldWidth;
+    private float worldHeigth;
+
     private Texture carTexture;
 
-    public RaceScreen(RaceSimulatorApp app, PointRacetrack track) {
+    public RaceScreen(RaceSimulatorApp app, PointRacetrack track, float worldWidth, float worldHeigth) {
         this.app = app;
         this.track = track;
+        this.worldWidth = worldWidth;
+        this.worldHeigth = worldHeigth;
     }
 
     @Override
     public void show() {
         this.camera = new OrthographicCamera();
-        this.viewport = new ExtendViewport(ApplicationConstants.WORLD_WIDTH, ApplicationConstants.WORLD_HEIGTH, this.camera);
+        this.viewport = new ExtendViewport(this.worldWidth, this.worldHeigth, this.camera);
         this.shapeRenderer = new ShapeRenderer();
         this.spriteBatch = new SpriteBatch();
         this.carTexture = new Texture(Gdx.files.classpath("car/sample_car.png"));
