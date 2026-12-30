@@ -5,6 +5,7 @@ import com.badlogic.gdx.Screen;
 import de.f1simulation.model.RaceSetup;
 import de.f1simulation.view.screens.MenuScreen;
 import de.f1simulation.view.screens.RaceConfigScreen;
+import de.f1simulation.view.screens.RaceScreen;
 
 /**
  * Basic application lifecycle.
@@ -18,7 +19,6 @@ public class RaceSimulatorApp extends Game {
     public void create() {
         raceController = new RaceController();
         showMenu();
-
         System.out.println("Application created");
     }
 
@@ -32,8 +32,7 @@ public class RaceSimulatorApp extends Game {
 
     public void startRace(RaceSetup setup) {
         raceController.prepareRace(setup);
-
-        // TODO: Open RaceScreen
+        changeScreen(new RaceScreen(this, raceController.getPointRaceTrack()));
         // TODO: Start simulation threads
     }
 
