@@ -1,4 +1,4 @@
-package de.f1simulation.model;
+package de.f1simulation.model.communication;
 
 /**
  * Radio message from the team to the car.

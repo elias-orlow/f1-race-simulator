@@ -1,4 +1,4 @@
-package de.f1simulation.model;
+package de.f1simulation.model.team;
 
 /** What the car is currently doing. Written by the car thread only. */
 public enum CarState

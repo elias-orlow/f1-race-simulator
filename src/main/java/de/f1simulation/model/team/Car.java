@@ -1,4 +1,7 @@
-package de.f1simulation.model;
+package de.f1simulation.model.team;
+
+import de.f1simulation.model.communication.RadioMessage;
+import de.f1simulation.model.communication.TelemetryMessage;
 
 import java.util.Objects;
 import java.util.Queue;

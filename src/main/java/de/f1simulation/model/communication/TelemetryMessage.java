@@ -1,4 +1,4 @@
-package de.f1simulation.model;
+package de.f1simulation.model.communication;
 
 import java.util.UUID;
 
