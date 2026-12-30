@@ -11,7 +11,6 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
-import de.f1simulation.config.ApplicationConstants;
 import de.f1simulation.controller.RaceSimulatorApp;
 import de.f1simulation.model.render.PointRacetrack;
 import de.f1simulation.util.Racetrack2DRenderer;
@@ -22,7 +21,7 @@ public class RaceScreen extends ScreenAdapter {
     private final PointRacetrack track;
     
     private SpriteBatch spriteBatch; 
-    private ShapeRenderer shapeRenderer; // currently renders the track
+    private ShapeRenderer shapeRenderer;
     private Camera camera;
     private Viewport viewport;
 

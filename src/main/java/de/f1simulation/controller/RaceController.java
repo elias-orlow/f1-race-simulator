@@ -19,9 +19,9 @@ import java.util.Map;
  */
 public class RaceController {
 
+    private RaceTrackConfig raceTrackConfig;
     private RaceTrack raceTrack;
     private PointRacetrack pointRaceTrack;
-    private RaceTrackConfig raceTrackConfig;
 
     private final List<Thread> carThreads = new ArrayList<>();
     private final Map<Integer, Thread> cars = new HashMap<>();
@@ -53,7 +53,6 @@ public class RaceController {
     }
 
     private RaceTrackConfig chooseRaceTrack(RaceSetup.Track currentTrack) {
-        
         switch (currentTrack) { 
             case MONACO -> {
                 return RaceTrackFactory.createTrackOneConfig();
