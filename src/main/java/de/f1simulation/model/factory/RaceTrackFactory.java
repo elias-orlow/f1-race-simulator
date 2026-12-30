@@ -1,11 +1,10 @@
 package de.f1simulation.model.factory;
 
+import java.util.ArrayList;
+
 import de.f1simulation.model.track.RaceTrack;
 import de.f1simulation.model.track.Segment;
-import de.f1simulation.util.Racetrack2DMapper;
 
-import java.util.ArrayList;
-import java.util.UUID;
 
 /**
  * FactoryClass for RaceTrack implements the necessary logic for creating a RaceTrack with the correct segments and angles.
