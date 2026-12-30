@@ -61,7 +61,6 @@ public class Car implements Runnable {
     @Override
     public void run() {
         state = CarState.DRIVING;
-        long lapStartNanos = System.nanoTime();
         try {
             while (lapsCompleted < totalLaps) {
                 Thread.sleep(millisPerSegment);
