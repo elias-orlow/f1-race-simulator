@@ -15,9 +15,12 @@ public class Tile {
     private final Semaphore mutex = new Semaphore(1, true);
     // Unique identifier of the car currently occupying this tile.
     private volatile UUID occupyingCarId;
+    // Indicator/ratio how fast the car may drive (e. g. slower in curves)
+    private final double speedRate;
 
-    public Tile() {
+    public Tile(double speedRate) {
         this.occupyingCarId = null;
+        this.speedRate = speedRate;
     }
 
     /**
@@ -97,5 +100,10 @@ public class Tile {
 
     public UUID getOccupyingCarId() {
         return this.occupyingCarId;
+    }
+
+    public double getSpeedRate ()
+    {
+        return speedRate;
     }
 }

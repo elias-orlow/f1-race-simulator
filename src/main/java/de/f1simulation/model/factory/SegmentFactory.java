@@ -16,8 +16,13 @@ public class SegmentFactory {
         ArrayList<Tile> tiles = new ArrayList<>();
 
         for (int i = 0; i < laneCount; i++) {
-            tiles.add(new Tile());
+            tiles.add(new Tile(calculateSpeedRatio()));
         }
         return new Segment(tiles, length, angle);
+    }
+
+    private double calculateSpeedRatio() {
+        // TODO: determine speedRatio (curves vs. straight track)
+        return 0.0;
     }
 }

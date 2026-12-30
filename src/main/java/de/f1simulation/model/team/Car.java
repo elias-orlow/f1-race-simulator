@@ -2,7 +2,10 @@ package de.f1simulation.model.team;
 
 import de.f1simulation.model.communication.RadioMessage;
 import de.f1simulation.model.communication.TelemetryMessage;
+import de.f1simulation.model.track.RaceTrack;
+import de.f1simulation.model.track.Tile;
 
+import java.util.ArrayList;
 import java.util.Objects;
 import java.util.Queue;
 import java.util.UUID;
@@ -30,9 +33,18 @@ public class Car implements Runnable {
     private static final long PIT_STOP_MILLIS = 20;             // TODO: placeholder, later done by the pit crew
 
     private final UUID carId;
-    private final int segmentsPerLap;
-    private final int totalLaps;
-    private final long millisPerSegment;   // smaller = faster car
+    private final int driverNumber; // unique id for GUI (1-99)
+    private final RaceTrack raceTrack; // current race track for calculating next possible tiles
+    private final double speedRate; // determines sleep time (ratio, not absolute value)
+
+    /** Currently occupied tile */
+    private Tile lastTile;
+
+    /** Next tile to occupy */
+    private Tile nextTile;
+
+    /** Possible next tiles when advancing one tile */
+    private ArrayList<Tile> possibleNextTiles;
 
     /** Telemetry channel (car to team). The car is only a writer. */
     private final BlockingQueue<TelemetryMessage> telemetry;
@@ -42,20 +54,18 @@ public class Car implements Runnable {
 
     // Written by the car thread only, read by other threads -> volatile
     private volatile CarState state = CarState.NOT_STARTED;
-    private volatile int segmentIndex = 0;
-    private volatile int lapsCompleted = 0;
     private volatile double tireWear = 0.0;
     private volatile int pitStops = 0;
 
     // Written by the car thread only, so no volatile needed.
     private boolean pitRequested = false;
 
-    public Car(UUID carId, int segmentsPerLap, int totalLaps, long millisPerSegment,
+    public Car(UUID carId, int driverNumber, RaceTrack raceTrack, double speedRate,
                BlockingQueue<TelemetryMessage> telemetry, Queue<RadioMessage> radio) {
         this.carId = carId;
-        this.segmentsPerLap = segmentsPerLap;
-        this.totalLaps = totalLaps;
-        this.millisPerSegment = millisPerSegment;
+        this.driverNumber = driverNumber;
+        this.raceTrack = raceTrack;
+        this.speedRate = speedRate;
         this.telemetry = Objects.requireNonNull(telemetry);
         this.radio = Objects.requireNonNull(radio);
     }
@@ -65,36 +75,74 @@ public class Car implements Runnable {
     public void run() {
         state = CarState.DRIVING;
         try {
-            while (lapsCompleted < totalLaps) {
-                Thread.sleep(millisPerSegment);
-                advanceOneSegment(); // drive through one segment
-                sendTelemetry();
-                readRadio();
+            while (state == CarState.DRIVING) {
+                this.possibleNextTiles = calculatePossibleNextTiles();
+                nextTile = chooseNextTile();
+
+                if (claimNextTileAndReleaseLast()) {
+                    Thread.sleep(calculateSleepTime());
+                    sendTelemetry();
+                    readRadio();
+                }
 
                 // The pit opportunity is at the start/finish line. TODO: Define pit entry of the real track.
-                if (pitRequested && segmentIndex == 0 && lapsCompleted < totalLaps){
+                if (pitRequested){
                     pitStop();
                 }
             }
             state = CarState.FINISHED;
         } catch (InterruptedException e) {
             state = CarState.STOPPED;
-            Thread.currentThread().interrupt();                 // keep the interrupt flag
+            Thread.currentThread().interrupt(); // keep the interrupt flag
+        } finally {
+            lastTile.releaseTile(getCarId()); // never leave a tile occupied
         }
     }
 
-    private void advanceOneSegment(){
-        segmentIndex = (segmentIndex + 1) % segmentsPerLap;
-        tireWear = Math.min(1.0, tireWear + TIRE_WEAR_PER_SEGMENT);
+    private long calculateSleepTime() {
+        long sleepTime = 0L;
+        // TODO: calculate sleeptime from speedRate of car and speedRate of tile
+        return sleepTime;
+    }
 
-        if (segmentIndex == 0) { // back at the start line
-            lapsCompleted++;
+    private ArrayList<Tile> calculatePossibleNextTiles() {
+        ArrayList<Tile> calculatedTiles = new ArrayList<>();
+        // TODO: find current tile in race track list and put next tiles in new list
+        return calculatedTiles;
+    }
+
+    private Tile chooseNextTile() {
+        // TODO: maybe some smarter algorithm
+        for (Tile tile : possibleNextTiles) {
+            if (!tile.isOccupied()) {
+                return tile;
+            }
         }
+        return possibleNextTiles.getFirst();   // none looks free, try anyway
+    }
+
+    private boolean claimNextTileAndReleaseLast() throws InterruptedException
+    {
+        if (nextTile.tryOccupy(getCarId())) { // next tile has been occupied
+            // release last tile
+            lastTile.releaseTile(getCarId());
+
+            lastTile = nextTile;
+            nextTile = null;
+
+            // simulate tire wear as pit stop indicator
+            tireWear = Math.min(1.0, tireWear + TIRE_WEAR_PER_SEGMENT);
+
+            // return true because moving one tile forward was successful
+            return true;
+        }
+        // return false because next tile could not be occupied
+        return false;
     }
 
     /** Communication: car -> team. */
     private void sendTelemetry() {
-        telemetry.offer(new TelemetryMessage(carId, lapsCompleted, tireWear, pitStops));
+        telemetry.offer(new TelemetryMessage(carId, tireWear, pitStops));
     }
 
     /** Communication: team -> car. poll() returns null if nothing has arrived. */
@@ -119,6 +167,4 @@ public class Car implements Runnable {
 
     public UUID getCarId() { return carId; }
     public CarState getState() { return state; }
-    public int getSegmentIndex() { return segmentIndex; }
-    public int getLapsCompleted() { return lapsCompleted; }
 }
